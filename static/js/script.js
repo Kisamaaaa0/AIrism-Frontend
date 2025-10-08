@@ -516,19 +516,39 @@ console.log("Script loaded.");
   if (plagBtn) {
     const plagInput = document.getElementById("plagInput");
     const plagFile = document.getElementById("plagFile");
-    const plagResult = document.getElementById("plagResult");
+    const plagResult = document.getElementById("plagResult"); // fallback inline container
+    const plagModalEl = document.getElementById('plagModal');
+    const plagModalBody = document.getElementById('plagModalBody');
+    let plagModalInstance = null;
+    if (plagModalEl && typeof bootstrap !== 'undefined') {
+      plagModalInstance = bootstrap.Modal.getOrCreateInstance(plagModalEl);
+    }
 
     plagBtn.addEventListener("click", async () => {
       const text = plagInput ? plagInput.value.trim() : "";
       const file = plagFile ? plagFile.files[0] : null;
 
-      plagResult.style.display = "block";
-      plagResult.className = "alert";
+      // Decide target container (modal body if modal available)
+      let targetContainer = plagResult;
+      let usingModal = false;
+      if (plagModalBody && plagModalInstance) {
+        usingModal = true;
+        plagModalBody.innerHTML = '';
+        targetContainer = plagModalBody;
+        plagModalInstance.show();
+      } else {
+        plagResult.style.display = "block";
+        plagResult.className = "alert";
+      }
 
       if (!text && !file) {
-        plagResult.className = "alert alert-danger";
-        plagResult.innerHTML =
-          "⚠️ Please paste text or upload a document before checking.";
+        if (usingModal) {
+          plagModalBody.innerHTML = `<div class="alert alert-danger">⚠️ Please paste text or upload a document before checking.</div>`;
+        } else {
+          plagResult.className = "alert alert-danger";
+          plagResult.innerHTML =
+            "⚠️ Please paste text or upload a document before checking.";
+        }
         return;
       }
 
@@ -537,8 +557,12 @@ console.log("Script loaded.");
       plagBtn.classList.add('btn-loading');
       plagBtn.innerHTML = '<span class="loading-spinner"></span> Checking...';
       
-      plagResult.className = "alert alert-info";
-      plagResult.innerHTML = createLoadingUI('plagiarism');
+      if (usingModal) {
+        plagModalBody.innerHTML = createLoadingUI('plagiarism');
+      } else {
+        plagResult.className = "alert alert-info";
+        plagResult.innerHTML = createLoadingUI('plagiarism');
+      }
       
       // Start loading animations
       startLoadingAnimation('plagiarism');
@@ -567,19 +591,46 @@ console.log("Script loaded.");
         
         if (!res.ok) {
           stopLoadingAnimation();
-          plagResult.className = "alert alert-danger";
-          plagResult.innerHTML = `
-            <div class="text-center">
-              <h5>❌ Analysis Failed</h5>
-              <p>${data.error || "Something went wrong during plagiarism check."}</p>
-              <small class="text-muted">Please try again or check your content.</small>
-            </div>
-          `;
+          const errHTML = `
+              <div class="text-center">
+                <h5>❌ Analysis Failed</h5>
+                <p>${data.error || "Something went wrong during plagiarism check."}</p>
+                <small class="text-muted">Please try again or check your content.</small>
+              </div>`;
+          if (usingModal) {
+            plagModalBody.innerHTML = errHTML;
+          } else {
+            plagResult.className = "alert alert-danger";
+            plagResult.innerHTML = errHTML;
+          }
           return;
         }
 
-        const summary = data.summary;
-        const results = data.results;
+        // Normalize API response structure (support both {summary, results} and {summary, paragraphs})
+        const summary = data && data.summary ? data.summary : {
+          total: 0,
+            plagiarized: 0,
+            exact: 0,
+            paraphrase: 0,
+            original: 0,
+            plag_percent: 0,
+            exact_percent: 0,
+            paraphrase_percent: 0,
+            original_percent: 0
+        };
+        // Some backends may return `results` or `paragraphs`.
+        let results = Array.isArray(data.results) ? data.results : Array.isArray(data.paragraphs) ? data.paragraphs : [];
+        // If paragraphs use a different shape, map them to expected structure
+        results = results.map(r => {
+          // Accept either {text, label, source} or {paragraph, label, web_source}
+          const paragraphText = r.paragraph || r.text || '';
+          const source = r.web_source || r.source || null;
+          return {
+            paragraph: paragraphText,
+            label: r.label || (r.is_plagiarized ? 'PLAGIARISM' : 'ORIGINAL'),
+            web_source: source
+          };
+        });
         const plagColor = summary.plag_percent > 50 ? "red" : "green";
         const plagLevel = summary.plag_percent > 70 ? "High" : summary.plag_percent > 30 ? "Medium" : "Low";
         
@@ -616,7 +667,7 @@ console.log("Script loaded.");
                 </div>
                 <div class="col-6">
                   <p class="mb-2"><strong>Sources Found:</strong> 
-                    <span class="badge bg-info">${results.filter(r => r.web_source).length}</span>
+                    <span class="badge bg-info">${results.length ? results.filter(r => r.web_source).length : 0}</span>
                   </p>
                   <p class="mb-2"><strong>Risk Level:</strong> 
                     <span class="badge ${plagLevel === 'High' ? 'bg-danger' : plagLevel === 'Medium' ? 'bg-warning' : 'bg-success'}">${plagLevel}</span>
@@ -630,25 +681,39 @@ console.log("Script loaded.");
           <div class="mt-3">
         `;
 
-        results.forEach((r, index) => {
-          const isPlag = r.label.startsWith("PLAGIARISM");
+        if (!results.length) {
           html += `
-            <div style="
-              background:${isPlag ? "#fff5f5" : "#f0fff4"};
-              border:${isPlag ? "2px solid #e53e3e" : "1px solid #68d391"};
-              border-left: 4px solid ${isPlag ? "#e53e3e" : "#68d391"};
-              padding:15px; margin:10px 0; border-radius:8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="badge ${isPlag ? 'bg-danger' : 'bg-success'} mb-2">
-                  ${isPlag ? '🚨 Plagiarized' : '✅ Original'}
-                </span>
-                <small class="text-muted">#${index + 1}</small>
-              </div>
-              <p class="mb-2">${r.paragraph}</p>
-              <small><i><strong>Classification:</strong> ${r.label}${r.web_source ? ` | <a href="${r.web_source}" target="_blank" class="text-decoration-none">📎 View Source</a>` : ""}</i></small>
-            </div>
-          `;
-        });
+            <div class="alert alert-secondary">
+              <strong>No detailed paragraph results returned.</strong><br>
+              The server responded without paragraph-level data. Summary metrics are shown above.
+            </div>`;
+        } else {
+          const plagOnly = results.filter(r => (r.label || '').toUpperCase().startsWith('PLAG'));
+          if (!plagOnly.length) {
+            html += `
+              <div class="alert alert-success">
+                <strong>No plagiarized sections detected.</strong><br>
+                All analyzed paragraphs appear original.
+              </div>`;
+          } else {
+            plagOnly.forEach((r, index) => {
+              html += `
+                <div style="
+                  background:#fff5f5;
+                  border:2px solid #e53e3e;
+                  border-left: 4px solid #e53e3e;
+                  padding:15px; margin:10px 0; border-radius:8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-danger mb-2">🚨 Plagiarized</span>
+                    <small class="text-muted">#${index + 1}</small>
+                  </div>
+                  <p class="mb-2">${r.paragraph || ''}</p>
+                  <small><i><strong>Classification:</strong> ${r.label}${r.web_source ? ` | <a href="${r.web_source}" target="_blank" class="text-decoration-none">📎 View Source</a>` : ""}</i></small>
+                </div>
+              `;
+            });
+          }
+        }
 
         html += `
           </div>
@@ -663,19 +728,27 @@ console.log("Script loaded.");
           </div>
         `;
 
-        plagResult.className = "alert alert-light";
-        plagResult.innerHTML = html;
+        if (usingModal) {
+          plagModalBody.innerHTML = html;
+        } else {
+          plagResult.className = "alert alert-light";
+          plagResult.innerHTML = html;
+        }
       } catch (err) {
         stopLoadingAnimation();
-        plagResult.className = "alert alert-danger";
-        plagResult.innerHTML = `
-          <div class="text-center">
-            <h5>❌ Connection Error</h5>
-            <p>Failed to connect to plagiarism checking server.</p>
-            <p><strong>Error:</strong> ${err.message}</p>
-            <small class="text-muted">Please check your internet connection and try again.</small>
-          </div>
-        `;
+        const errHTML = `
+            <div class="text-center">
+              <h5>❌ Connection Error</h5>
+              <p>Failed to connect to plagiarism checking server.</p>
+              <p><strong>Error:</strong> ${err.message}</p>
+              <small class="text-muted">Please check your internet connection and try again.</small>
+            </div>`;
+        if (usingModal) {
+          plagModalBody.innerHTML = errHTML;
+        } else {
+          plagResult.className = "alert alert-danger";
+          plagResult.innerHTML = errHTML;
+        }
       } finally {
         // Re-enable button
         plagBtn.disabled = false;
