@@ -1,5 +1,7 @@
-const BACKEND_URL = 'http://72.60.211.147:5000';
+const BACKEND_URL = 'http://72.60.211.147';
 document.addEventListener("DOMContentLoaded", () => {
+
+console.log("Script loaded.");
 
   /* ============================
      🧠 Deepfake Detector
@@ -24,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
       resultBox.innerHTML = "⏳ Checking...";
 
       try {
-        const res = await fetch(`${BACKEND_URL}/analyze/url?url=${encodeURIComponent(url)}`);
+        const res = await fetch(`${BACKEND_URL}/api/analyze-url?url=${encodeURIComponent(url)}`);
         const data = await res.json();
 
         if (!res.ok) {
@@ -101,9 +103,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (file) {
           const formData = new FormData();
           formData.append("file", file);
-          res = await fetch(`${BACKEND_URL}/analyze/plag`, { method: "POST", body: formData });
+          res = await fetch(`${BACKEND_URL}/api/analyze-plag`, { method: "POST", body: formData });
         } else {
-          res = await fetch(`${BACKEND_URL}/analyze/plag`, {
+          res = await fetch(`${BACKEND_URL}/api/analyze-plag`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text }),
