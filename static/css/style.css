@@ -26,7 +26,94 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+  background-attachment: fixed;
 }
+
+/* Design System Tokens */
+:root {
+  --air-color-border: #e5e7eb;
+  --air-color-border-soft: #edf0f3;
+  --air-color-bg-soft: #f8f9fa;
+  --air-radius-sm: 4px;
+  --air-radius-md: 8px;
+  --air-radius-lg: 14px;
+  --air-shadow-sm: 0 2px 4px rgba(0,0,0,0.06);
+  --air-shadow-md: 0 6px 16px -6px rgba(0,0,0,0.12);
+  --air-transition: 0.25s cubic-bezier(.4,.2,.2,1);
+}
+
+/* Section Heading Utility */
+.section-head { margin-bottom: 1.25rem; }
+.section-head .title { font-weight:600; margin:0 0 .25rem; font-size:1.15rem; }
+.section-head .sub { margin:0; font-size:.85rem; color:#6c757d; }
+.section-head.accent .title {
+  position: relative;
+  padding-bottom: .4rem;
+}
+.section-head.accent .title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 60px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,#0d6efd,#6f9dff);
+  opacity:.85;
+}
+
+/* Accent text */
+.text-accent-gradient { background: linear-gradient(90deg,#0d6efd,#5f8dff,#60a5fa); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+/* Primary Button Accent */
+.btn-primary {
+  background: linear-gradient(90deg,#0d6efd,#2563eb);
+  border: none;
+}
+.btn-primary:hover, .btn-primary:focus { background: linear-gradient(90deg,#0b5ed7,#1d4ed8); }
+.btn-outline-secondary:hover { background:#f1f5f9; }
+
+/* Tool Card Enhancements */
+.tool-card { border:1px solid var(--air-color-border); border-radius: var(--air-radius-md); background:#fff; }
+.tool-card:hover { border-color:#d1d5db; box-shadow: var(--air-shadow-sm); }
+.tool-card .alert { margin-top:1rem; }
+.tool-card .btn-primary { transition: var(--air-transition); }
+.tool-card .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 14px -6px rgba(0,123,255,0.4); }
+
+/* Spacing Utilities */
+.space-xs { height: .5rem; }
+.space-sm { height: 1rem; }
+.space-md { height: 1.5rem; }
+.space-lg { height: 2.5rem; }
+
+/* Accessibility helpers */
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); border:0; }
+
+/* Light muted panel */
+.panel-soft { background: var(--air-color-bg-soft); border:1px solid var(--air-color-border-soft); border-radius: var(--air-radius-md); padding:1rem 1.25rem; }
+
+/* Simple Hero */
+.simple-hero h1 { font-size: 2.75rem; }
+.simple-hero .lead { max-width: 720px; margin-left: auto; margin-right: auto; }
+
+/* Feature Cards */
+.mini-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:18px 18px 20px; transition:.25s ease; display:flex; flex-direction:column; gap:6px; }
+.mini-card:hover { border-color:#d1d5db; box-shadow:0 8px 20px -10px rgba(0,0,0,0.08); transform:translateY(-3px); }
+.mini-card .icon { font-size:1.65rem; line-height:1; }
+.feature-grid { --bs-gutter-x:1.25rem; }
+
+/* Tool Card */
+.tool-card { position:relative; }
+.tool-card .form-label { font-size:.85rem; text-transform:uppercase; letter-spacing:.5px; color:#495057; }
+.tool-card hr { opacity:.15; }
+.tool-card textarea { resize: vertical; }
+
+/* Removed feature & trust sections for ultra-simple layout */
+
+/* Removed complex dark theme & decorative elements for minimalist white design */
 
 .container {
   flex: 1;
@@ -39,6 +126,7 @@ footer {
   text-align: center;
   padding: 15px 0;
 }
+
 
 /* Loading Animations */
 .loading-spinner {
