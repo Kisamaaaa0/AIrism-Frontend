@@ -22,45 +22,12 @@ console.log("Script loaded.");
         return;
       }
 
-      // Disable button and show loading
-      detectBtn.disabled = true;
-      detectBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
-      
       resultBox.className = "alert alert-info";
-      resultBox.innerHTML = `
-        <div class="d-flex align-items-center">
-          <div class="spinner-border spinner-border-sm me-3" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
-          <div>
-            <strong>Analyzing video...</strong><br>
-            <small class="text-muted">This may take 30-90 seconds for video processing</small>
-          </div>
-        </div>
-      `;
-      
-      // Add timeout warning after 30 seconds
-      const timeoutWarning = setTimeout(() => {
-        if (detectBtn.disabled) {
-          resultBox.innerHTML = `
-            <div class="d-flex align-items-center">
-              <div class="spinner-border spinner-border-sm me-3" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-              <div>
-                <strong>Still processing...</strong><br>
-                <small class="text-muted">Large videos may take up to 2 minutes. Please wait.</small>
-              </div>
-            </div>
-          `;
-        }
-      }, 30000);
+      resultBox.innerHTML = "⏳ Checking...";
 
       try {
         const res = await fetch(`${BACKEND_URL}/api/analyze-url?url=${encodeURIComponent(url)}`);
         const data = await res.json();
-        
-        clearTimeout(timeoutWarning);
 
         if (!res.ok) {
           resultBox.className = "alert alert-danger";
@@ -74,13 +41,11 @@ console.log("Script loaded.");
         resultBox.className = isReal ? "alert alert-success" : "alert alert-danger";
 
         // Display structured output
-        const thumbnailUrl = data.thumbnail ? `${BACKEND_URL}/thumbnail/${data.thumbnail}` : '';
-        console.log('Thumbnail URL constructed:', thumbnailUrl); // Debug log
-        console.log('API Response:', data); // Debug log
+        const thumbnailUrl = data.thumbnail ? `${BACKEND_URL}/api/thumbnail/${data.thumbnail}` : '';
         resultBox.innerHTML = `
           <div class="row align-items-center">
             <div class="col-md-3 text-center">
-              ${thumbnailUrl ? `<img src="${thumbnailUrl}" alt="Video Thumbnail" class="img-thumbnail" style="max-width: 100%; height: auto;" onerror="this.parentElement.innerHTML='<div class=\\"text-muted\\">Thumbnail failed to load</div>'">` : '<div class="text-muted">No thumbnail available</div>'}
+              ${thumbnailUrl ? `<img src="${thumbnailUrl}" alt="Video Thumbnail" class="img-thumbnail" style="max-width: 100%; height: auto;">` : '<div class="text-muted">No thumbnail available</div>'}
             </div>
             <div class="col-md-6">
               <p class="mb-2"><b>Deepfake Score:</b> ${(data.deepfake * 100).toFixed(1)}%</p>
@@ -103,13 +68,8 @@ console.log("Script loaded.");
           </div>
         `;
       } catch (err) {
-        clearTimeout(timeoutWarning);
         resultBox.className = "alert alert-danger";
         resultBox.innerHTML = "❌ Error: " + err.message;
-      } finally {
-        // Re-enable button
-        detectBtn.disabled = false;
-        detectBtn.innerHTML = 'Detect';
       }
     });
   }
@@ -137,39 +97,8 @@ console.log("Script loaded.");
         return;
       }
 
-      // Disable button and show loading
-      plagBtn.disabled = true;
-      plagBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Checking...';
-
       plagResult.className = "alert alert-info";
-      plagResult.innerHTML = `
-        <div class="d-flex align-items-center">
-          <div class="spinner-border spinner-border-sm me-3" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
-          <div>
-            <strong>Analyzing content...</strong><br>
-            <small class="text-muted">Checking for plagiarism across multiple sources (30-60 seconds)</small>
-          </div>
-        </div>
-      `;
-
-      // Add timeout warning after 20 seconds
-      const timeoutWarning = setTimeout(() => {
-        if (plagBtn.disabled) {
-          plagResult.innerHTML = `
-            <div class="d-flex align-items-center">
-              <div class="spinner-border spinner-border-sm me-3" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-              <div>
-                <strong>Still analyzing...</strong><br>
-                <small class="text-muted">Large documents may take longer. Please wait.</small>
-              </div>
-            </div>
-          `;
-        }
-      }, 20000);
+      plagResult.innerHTML = "⏳ Checking...";
 
       try {
         let res;
@@ -186,9 +115,6 @@ console.log("Script loaded.");
         }
 
         const data = await res.json();
-        
-        clearTimeout(timeoutWarning);
-        
         if (!res.ok) {
           plagResult.className = "alert alert-danger";
           plagResult.innerHTML = data.error || "Something went wrong.";
@@ -232,13 +158,8 @@ console.log("Script loaded.");
         plagResult.className = "alert alert-light";
         plagResult.innerHTML = html;
       } catch (err) {
-        clearTimeout(timeoutWarning);
         plagResult.className = "alert alert-danger";
         plagResult.innerHTML = "❌ Error: " + err.message;
-      } finally {
-        // Re-enable button
-        plagBtn.disabled = false;
-        plagBtn.innerHTML = 'Check';
       }
     });
   }
