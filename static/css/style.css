@@ -215,3 +215,137 @@ footer {
   font-weight: bold;
   margin-right: 10px;
 }
+
+/* Enhanced result display */
+.result-circle {
+  position: relative;
+  display: inline-block;
+}
+
+.result-icon-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5em;
+  z-index: 2;
+}
+
+.confidence-indicator {
+  border-radius: 10px;
+  padding: 10px;
+  margin: 10px 0;
+  border-left: 4px solid;
+}
+
+.confidence-safe {
+  border-left-color: #28a745;
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.confidence-suspicious {
+  border-left-color: #ffc107;
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.confidence-dangerous {
+  border-left-color: #dc3545;
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.confidence-unknown {
+  border-left-color: #6c757d;
+  background-color: #f8f9fa;
+  color: #495057;
+}
+
+.score-progress {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: #e9ecef;
+}
+
+.score-progress .progress-bar {
+  transition: width 0.6s ease;
+}
+
+.result-badge-large {
+  font-size: 1.1em;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+
+.thumbnail-border {
+  border: 3px solid #dee2e6;
+  border-radius: 10px;
+  padding: 5px;
+  transition: border-color 0.3s ease;
+}
+
+.thumbnail-border.safe {
+  border-color: #28a745;
+}
+
+.thumbnail-border.suspicious {
+  border-color: #ffc107;
+}
+
+.thumbnail-border.dangerous {
+  border-color: #dc3545;
+}
+
+/* Result circle improvements */
+.result-circle-container {
+  position: relative;
+  display: inline-block;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto;
+}
+
+.result-circle-container svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.result-icon-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  text-align: center;
+}
+
+.result-icon-center .icon {
+  font-size: 1.8em;
+  line-height: 1;
+  margin-bottom: 0;
+}
+
+.result-label-below {
+  margin-top: 8px;
+  font-size: 0.9em;
+  font-weight: bold;
+  display: block;
+  text-align: center;
+}
+
+.result-description {
+  margin-top: 4px;
+  font-size: 0.8em;
+  color: #6c757d;
+  text-align: center;
+}

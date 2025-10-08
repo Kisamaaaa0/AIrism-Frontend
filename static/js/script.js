@@ -343,10 +343,34 @@ console.log("Script loaded.");
           return;
         }
 
-        // Choose color based on result
-        const isReal = data.label === "REAL";
-        const circleColor = isReal ? "green" : "red";
-        resultBox.className = isReal ? "alert alert-success" : "alert alert-danger";
+        // Choose color and styling based on result
+        const label = data.label.toUpperCase();
+        let circleColor, alertClass, resultIcon, confidenceLevel;
+        
+        if (label === "REAL") {
+          circleColor = "#28a745"; // Green
+          alertClass = "alert alert-success";
+          resultIcon = '<span class="text-success">&#10004;</span>'; // ✓ checkmark
+          confidenceLevel = "safe";
+        } else if (label === "SUSPICIOUS" || label === "LIKELY_FAKE") {
+          circleColor = "#ffc107"; // Yellow/Orange
+          alertClass = "alert alert-warning";
+          resultIcon = '<span class="text-warning">&#9888;</span>'; // ⚠ warning triangle
+          confidenceLevel = "suspicious";
+        } else if (label === "FAKE" || label === "DEEPFAKE") {
+          circleColor = "#dc3545"; // Red
+          alertClass = "alert alert-danger";
+          resultIcon = '<span class="text-danger">&#10060;</span>'; // ❌ X mark
+          confidenceLevel = "dangerous";
+        } else {
+          // Default for unknown labels
+          circleColor = "#6c757d"; // Gray
+          alertClass = "alert alert-secondary";
+          resultIcon = '<span class="text-muted">&#10067;</span>'; // ❓ question mark
+          confidenceLevel = "unknown";
+        }
+        
+        resultBox.className = alertClass;
 
         // Calculate analysis time
         const analysisTime = Math.floor((Date.now() - startTime) / 1000);
@@ -354,48 +378,114 @@ console.log("Script loaded.");
           `${Math.floor(analysisTime / 60)}m ${analysisTime % 60}s` : 
           `${analysisTime}s`;
 
+        // Create detailed messages based on result type
+        let resultMessage, recommendationText, confidenceText;
+        
+        switch(confidenceLevel) {
+          case "safe":
+            resultMessage = '<span class="text-success">&#9679;</span> This content appears to be authentic and unmodified.';
+            recommendationText = '<span class="text-success">&#10004;</span> Safe to trust this media content.';
+            confidenceText = "High confidence in authenticity";
+            break;
+          case "suspicious":
+            resultMessage = '<span class="text-warning">&#9679;</span> This content shows some concerning patterns that require attention.';
+            recommendationText = '<span class="text-warning">&#9888;</span> Exercise caution - verify from additional sources before trusting.';
+            confidenceText = "Moderate confidence - suspicious elements detected";
+            break;
+          case "dangerous":
+            resultMessage = '<span class="text-danger">&#9679;</span> This content shows strong signs of digital manipulation or deepfake technology.';
+            recommendationText = '<span class="text-danger">&#10060;</span> High risk - do not trust this content without verification.';
+            confidenceText = "High confidence in manipulation detection";
+            break;
+          default:
+            resultMessage = '<span class="text-muted">&#9679;</span> Analysis completed but results are inconclusive.';
+            recommendationText = '<span class="text-muted">&#10067;</span> Unable to determine authenticity - manual review recommended.';
+            confidenceText = "Uncertain classification";
+        }
+
         // Display structured output with enhanced UI
         const thumbnailUrl = data.thumbnail ? `${BACKEND_URL}/api/thumbnail/${data.thumbnail}` : '';
         resultBox.innerHTML = `
           <div class="text-center mb-3">
-            <h4>✅ Analysis Complete</h4>
+            <h4>${resultIcon} Analysis Complete</h4>
             <small class="text-muted">Completed in ${timeText}</small>
           </div>
-          <div class="row align-items-center">
+          
+          <div class="row align-items-center mb-4">
             <div class="col-md-3 text-center">
-              ${thumbnailUrl ? `<img src="${thumbnailUrl}" alt="Video Thumbnail" class="img-thumbnail" style="max-width: 100%; height: auto; border-radius: 8px;">` : '<div class="text-muted">No thumbnail available</div>'}
+              ${thumbnailUrl ? `
+                <div class="thumbnail-border ${confidenceLevel}">
+                  <img src="${thumbnailUrl}" alt="Video Thumbnail" class="img-thumbnail" style="max-width: 100%; height: auto; border-radius: 8px;">
+                </div>
+              ` : '<div class="text-muted p-3 border rounded">📷<br><small>No thumbnail available</small></div>'}
             </div>
             <div class="col-md-6">
               <div class="mb-3">
-                <h6>Analysis Results:</h6>
-                <p class="mb-2"><strong>Deepfake Score:</strong> 
-                  <span class="badge ${data.deepfake > 0.5 ? 'bg-danger' : 'bg-success'}">${(data.deepfake * 100).toFixed(1)}%</span>
-                </p>
-                <p class="mb-2"><strong>Realism Score:</strong> 
-                  <span class="badge ${data.realism > 0.5 ? 'bg-success' : 'bg-warning'}">${(data.realism * 100).toFixed(1)}%</span>
-                </p>
+                <h6>📊 Analysis Results:</h6>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong><span class="text-primary">&#9881;</span> Deepfake Score:</strong> 
+                    <span class="badge result-badge-large ${data.deepfake > 0.7 ? 'bg-danger' : data.deepfake > 0.4 ? 'bg-warning text-dark' : 'bg-success'}">${(data.deepfake * 100).toFixed(1)}%</span>
+                  </div>
+                  <div class="score-progress">
+                    <div class="progress-bar ${data.deepfake > 0.7 ? 'bg-danger' : data.deepfake > 0.4 ? 'bg-warning' : 'bg-success'}" 
+                         style="width: ${(data.deepfake * 100).toFixed(1)}%"></div>
+                  </div>
+                  <small class="text-muted">Higher values indicate more likely manipulation</small>
+                </div>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong><span class="text-info">&#128065;</span> Realism Score:</strong> 
+                    <span class="badge result-badge-large ${data.realism > 0.6 ? 'bg-success' : data.realism > 0.3 ? 'bg-warning text-dark' : 'bg-danger'}">${(data.realism * 100).toFixed(1)}%</span>
+                  </div>
+                  <div class="score-progress">
+                    <div class="progress-bar ${data.realism > 0.6 ? 'bg-success' : data.realism > 0.3 ? 'bg-warning' : 'bg-danger'}" 
+                         style="width: ${(data.realism * 100).toFixed(1)}%"></div>
+                  </div>
+                  <small class="text-muted">Higher values indicate more realistic appearance</small>
+                </div>
                 <p class="mb-0"><strong>Media Type:</strong> <span class="badge bg-info">${data.type}</span></p>
               </div>
             </div>
             <div class="col-md-3 text-center d-flex flex-column align-items-center justify-content-center">
-              <svg width="80" height="80" class="mb-2">
-                <circle cx="40" cy="40" r="30" stroke="#ddd" stroke-width="8" fill="none" />
-                <circle cx="40" cy="40" r="30" stroke="${circleColor}" stroke-width="8" fill="none"
-                  stroke-dasharray="188.4" stroke-dashoffset="0"
-                  transform="rotate(-90 40 40)" />
-                <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
-                      font-size="14" fill="${circleColor}" font-weight="bold">
-                  ${data.label}
-                </text>
-              </svg>
-              <small class="text-muted">Final Result</small>
+              <div class="result-circle-container mb-3">
+                <svg width="100" height="100">
+                  <circle cx="50" cy="50" r="35" stroke="#e9ecef" stroke-width="6" fill="none" />
+                  <circle cx="50" cy="50" r="35" stroke="${circleColor}" stroke-width="6" fill="none"
+                    stroke-dasharray="220" stroke-dashoffset="0"
+                    transform="rotate(-90 50 50)" stroke-linecap="round" />
+                </svg>
+                <div class="result-icon-center">
+                  <div class="icon">${resultIcon}</div>
+                </div>
+              </div>
+              <div class="text-center">
+                <span class="result-label-below" style="color: ${circleColor};">${data.label}</span>
+                <div class="result-description">Final Result</div>
+              </div>
             </div>
           </div>
-          <div class="text-center mt-3">
+          
+          <div class="alert ${confidenceLevel === 'safe' ? 'alert-success' : confidenceLevel === 'suspicious' ? 'alert-warning' : confidenceLevel === 'dangerous' ? 'alert-danger' : 'alert-secondary'} mb-3">
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <strong>Assessment:</strong><br>
+                <span>${resultMessage}</span>
+              </div>
+              <div class="col-md-4 text-center">
+                <small class="text-muted d-block">Confidence Level</small>
+                <small><strong>${confidenceText}</strong></small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="text-center">
+            <div class="alert alert-light border mb-2">
+              <strong><span class="text-primary">&#127919;</span> Recommendation:</strong><br>
+              ${recommendationText}
+            </div>
             <small class="text-muted">
-              ${isReal ? 
-                '🟢 This content appears to be authentic.' : 
-                '🔴 This content shows signs of digital manipulation.'}
+              Analysis based on AI detection algorithms • Results may require human verification for critical decisions
             </small>
           </div>
         `;
