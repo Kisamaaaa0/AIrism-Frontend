@@ -41,13 +41,15 @@ console.log("Script loaded.");
         resultBox.className = isReal ? "alert alert-success" : "alert alert-danger";
 
         // Display structured output
+        const thumbnailUrl = data.thumbnail ? `${BACKEND_URL}/api/thumbnail/${data.thumbnail}` : '';
         resultBox.innerHTML = `
           <div class="row align-items-center">
             <div class="col-md-3 text-center">
-              <img src="${data.preview}" alt="Preview" class="img-thumbnail" style="max-width: 100%; height: auto;">
+              ${thumbnailUrl ? `<img src="${thumbnailUrl}" alt="Video Thumbnail" class="img-thumbnail" style="max-width: 100%; height: auto;">` : '<div class="text-muted">No thumbnail available</div>'}
             </div>
             <div class="col-md-6">
-              <p class="mb-2"><b>Domain:</b> ${data.domain}</p>
+              <p class="mb-2"><b>Deepfake Score:</b> ${(data.deepfake * 100).toFixed(1)}%</p>
+              <p class="mb-2"><b>Realism Score:</b> ${(data.realism * 100).toFixed(1)}%</p>
               <p class="mb-0"><b>Type:</b> ${data.type}</p>
             </div>
             <div class="col-md-3 text-center d-flex flex-column align-items-center justify-content-center">
