@@ -1,0 +1,13 @@
+# Netscape HTTP Cookie File
+# http://curl.haxx.se/rfc/cookie_spec.html
+# This is a generated file!  Do not edit.
+
+.youtube.com	TRUE	/	TRUE	1761054837	__Secure-1PSIDTS	sidts-CjIB7pHptVPFYO6g-O5bLXvTUMUOND13ErKSg0TbLIpe6Jn0CjpZnVnRZl6Bb3LxVjfhBxAA
+.youtube.com	TRUE	/	TRUE	1761054837	__Secure-3PSIDTS	sidts-CjIB7pHptVPFYO6g-O5bLXvTUMUOND13ErKSg0TbLIpe6Jn0CjpZnVnRZl6Bb3LxVjfhBxAA
+.youtube.com	TRUE	/	TRUE	1775522697	PREF	f4=4010000&f6=40000000&tz=Asia.Manila
+.youtube.com	TRUE	/	TRUE	0	wide	1
+.youtube.com	TRUE	/	TRUE	1759972495	GPS	1
+.youtube.com	TRUE	/	TRUE	1775523189	VISITOR_INFO1_LIVE	FnuMQJ-gthE
+.youtube.com	TRUE	/	TRUE	1775523189	VISITOR_PRIVACY_METADATA	CgJQSBIEGgAgXw%3D%3D
+.youtube.com	TRUE	/	TRUE	0	YSC	Z6qfCTtJhkI
+.youtube.com	TRUE	/	TRUE	1775437681	__Secure-ROLLOUT_TOKEN	CIeK_OnH7tC9xgEQt4fVn-HCigMYvt7thrWTkAM%3D
